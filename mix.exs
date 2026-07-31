@@ -78,7 +78,7 @@ defmodule LocalizeMcp.MixProject do
         "CHANGELOG.md",
         "LICENSE.md"
       ],
-      formatters: ["html"]
+      formatters: ["html", "markdown"]
     ]
   end
 
