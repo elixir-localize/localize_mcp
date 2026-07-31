@@ -1,7 +1,7 @@
 defmodule LocalizeMcp.MixProject do
   use Mix.Project
 
-  @version "0.1.0"
+  @version "0.2.0"
   @source_url "https://github.com/elixir-localize/localize_mcp"
 
   def project do
@@ -41,7 +41,7 @@ defmodule LocalizeMcp.MixProject do
   defp description do
     "Model Context Protocol (MCP) server for the Localize " <>
       "internationalisation library and its optional companions " <>
-      "Calendrical and localize_web. Exposes structured tools for " <>
+      "Calendrical, localize_web and localize_sql. Exposes structured tools for " <>
       "AI agents to discover and use the API without grep."
   end
 
@@ -87,12 +87,13 @@ defmodule LocalizeMcp.MixProject do
       # The library being introspected. Required. The floor tracks
       # recent Localize releases because the tools introspect the
       # current module layout, docs groups and options surface.
-      {:localize, "~> 0.50"},
+      {:localize, "~> 1.0"},
 
       # Optional companions. Detected at runtime via Code.ensure_loaded?/1;
       # the server runs identically with neither, either, or both.
-      {:calendrical, "~> 0.1", optional: true},
-      {:localize_web, "~> 0.1", optional: true},
+      {:calendrical, "~> 1.0", optional: true},
+      {:localize_web, "~> 1.0", optional: true},
+      {:localize_sql, "~> 1.0", optional: true},
 
       # MCP transport + tool dispatch. Anubis is the continuation of
       # the renamed hermes_mcp project; hermes_mcp 0.14.x is
@@ -102,6 +103,7 @@ defmodule LocalizeMcp.MixProject do
       # Dev / docs / test. ex_doc is available in :release so docs
       # build in the same environment they are published from.
       {:ex_doc, "~> 0.30", only: [:dev, :release], runtime: false},
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:dialyxir, "~> 1.4", only: :dev, runtime: false}
     ] ++ maybe_json_polyfill()
   end

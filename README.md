@@ -1,6 +1,6 @@
 # Localize MCP
 
-A Model Context Protocol (MCP) server for the [Localize](https://hexdocs.pm/localize/readme.html) internationalisation library and its optional companions [Calendrical](https://github.com/kipcole9/calendrical) and `localize_web`.
+A Model Context Protocol (MCP) server for the [Localize](https://hexdocs.pm/localize/readme.html) internationalisation library and its optional companions [Calendrical](https://github.com/kipcole9/calendrical), `localize_web` and [localize_sql](https://hexdocs.pm/localize_sql/readme.html).
 
 Exposes structured tools so AI agents — Claude Code, Claude Desktop, Codex, Zed, and any other MCP host — can discover and use the Localize API directly, without grepping the source.
 
@@ -31,7 +31,7 @@ Add to the `mix.exs` of a project that uses Localize:
 ```elixir
 def deps do
   [
-    {:localize_mcp, "~> 0.1", only: :dev}
+    {:localize_mcp, "~> 0.2", only: :dev}
   ]
 end
 ```
@@ -42,7 +42,7 @@ Then `mix deps.get && mix compile`, and start the server with:
 mix localize_mcp
 ```
 
-The server speaks MCP over stdio (JSON-RPC frames on stdin/stdout, logs on stderr) and introspects the Localize / Calendrical / localize_web versions your project pins, so the agent always sees exactly the API your code compiles against.
+The server speaks MCP over stdio (JSON-RPC frames on stdin/stdout, logs on stderr) and introspects the Localize / Calendrical / localize_web / localize_sql versions your project pins, so the agent always sees exactly the API your code compiles against.
 
 ## Wiring into an AI host
 
@@ -56,8 +56,9 @@ claude mcp add localize -- mix localize_mcp
 
 * **`Calendrical`** — when loaded, non-Gregorian calendar atoms (`:japanese`, `:hebrew`, `:islamic`, …) appear in `localize_atoms` with `collection: "calendars"`, and `localize_doc` resolves `Calendrical.*` module names.
 * **`localize_web`** — when loaded, the Phoenix / Plug helpers appear in `localize_search` and `localize_browse` under a `"Web"` group.
+* **`localize_sql`** — when loaded, the `Localize.Ecto.*` query and migration helpers for PostgreSQL ICU collation appear in `localize_search` and `localize_browse` under an `"Ecto"` group.
 
-Both are detected at boot via `Code.ensure_loaded?/1`. The server runs identically with neither, either, or both present.
+All are detected at boot via `Code.ensure_loaded?/1`. The server runs identically with any combination present or absent.
 
 ## Safety
 

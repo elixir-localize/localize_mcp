@@ -14,6 +14,10 @@ defmodule LocalizeMcpTest do
     test "localize_web_loaded?/0 reflects Code.ensure_loaded?" do
       assert LocalizeMcp.localize_web_loaded?() == Code.ensure_loaded?(LocalizeWeb)
     end
+
+    test "localize_sql_loaded?/0 reflects Code.ensure_loaded?" do
+      assert LocalizeMcp.localize_sql_loaded?() == Code.ensure_loaded?(Localize.Ecto)
+    end
   end
 
   describe "Index" do

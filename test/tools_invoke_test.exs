@@ -1,8 +1,8 @@
 defmodule LocalizeMcp.Tools.InvokeTest do
   use ExUnit.Case, async: true
 
-  alias LocalizeMcp.Tools.{Invoke, TermGrammar}
   alias LocalizeMcp.TermGrammar, as: Grammar
+  alias LocalizeMcp.Tools.{Invoke, TermGrammar}
 
   describe "TermGrammar (encoding)" do
     test "atoms round-trip" do

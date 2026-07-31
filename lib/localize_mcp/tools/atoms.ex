@@ -74,6 +74,9 @@ defmodule LocalizeMcp.Tools.Atoms do
     base = Localize.Calendar.known_calendars()
 
     if LocalizeMcp.calendrical_loaded?() do
+      # Calendrical is an optional dependency; a direct call would not
+      # compile when it is absent, so dispatch stays dynamic behind the guard.
+      # credo:disable-for-next-line Credo.Check.Refactor.Apply
       base ++ apply(Calendrical, :calendars, [])
     else
       base
@@ -99,25 +102,19 @@ defmodule LocalizeMcp.Tools.Atoms do
 
   defp validity_atoms(kind) do
     Localize.SupplementalData.validity(kind)
-    |> Enum.flat_map(fn {_status, codes} ->
-      Enum.flat_map(codes, fn
-        code when is_binary(code) ->
-          if String.contains?(code, "~") do
-            []
-          else
-            atom = String.to_existing_atom(code)
-            [atom]
-          end
-
-        _ ->
-          []
-      end)
-    end)
+    |> Enum.flat_map(fn {_status, codes} -> Enum.flat_map(codes, &validity_atom/1) end)
     |> Enum.uniq()
     |> Enum.sort()
   rescue
     _ -> []
   end
+
+  # A code containing "~" is a range (e.g. "AA~AC"), not a single value.
+  defp validity_atom(code) when is_binary(code) do
+    if String.contains?(code, "~"), do: [], else: [String.to_existing_atom(code)]
+  end
+
+  defp validity_atom(_), do: []
 
   # ── Display-name lookup ──────────────────────────────────────
 

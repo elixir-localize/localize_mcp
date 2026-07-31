@@ -42,12 +42,16 @@ defmodule LocalizeMcp.Tools.Errors do
     String.starts_with?(name, "Elixir.Localize.") and String.ends_with?(name, "Error")
   end
 
+  # See the note in `LocalizeMcp.Tools.Doc`: an unknown name must not mint
+  # a new atom.
   defp resolve_error_module("Elixir." <> _ = name) do
-    atom = String.to_atom(name)
+    atom = String.to_existing_atom(name)
 
     if Code.ensure_loaded?(atom) and error_module?(atom),
       do: {:ok, atom},
       else: {:error, "module #{name} is not a Localize.*Error"}
+  rescue
+    ArgumentError -> {:error, "module #{name} is not a Localize.*Error"}
   end
 
   defp resolve_error_module(name) when is_binary(name) do
@@ -66,15 +70,13 @@ defmodule LocalizeMcp.Tools.Errors do
   end
 
   defp struct_fields(module) do
-    try do
-      struct(module, [])
-      |> Map.from_struct()
-      |> Map.keys()
-      |> Enum.sort()
-      |> Enum.map(&Atom.to_string/1)
-    rescue
-      _ -> []
-    end
+    struct(module, [])
+    |> Map.from_struct()
+    |> Map.keys()
+    |> Enum.sort()
+    |> Enum.map(&Atom.to_string/1)
+  rescue
+    _ -> []
   end
 
   defp reason_atoms_for(module) do

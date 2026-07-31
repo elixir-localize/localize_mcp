@@ -4,12 +4,12 @@ How to wire `localize_mcp` into Claude Code, Claude Desktop, Codex CLI, ChatGPT,
 
 ## Before you start
 
-The server runs from an Elixir project that declares the dependency, so the agent sees exactly the Localize / Calendrical / localize_web versions that project pins:
+The server runs from an Elixir project that declares the dependency, so the agent sees exactly the Localize / Calendrical / localize_web / localize_sql versions that project pins:
 
 ```elixir
 def deps do
   [
-    {:localize_mcp, "~> 0.1", only: :dev}
+    {:localize_mcp, "~> 0.2", only: :dev}
   ]
 end
 ```
@@ -112,21 +112,25 @@ After restarting the host, the eleven `localize_*` tools should be discoverable 
 
 If step 1 fails, the server isn't being launched. Check the host's MCP log (`~/Library/Logs/Claude/mcp*.log` for Claude Desktop on macOS; `claude mcp list` for Claude Code) — the most common failures are `mix` not resolving on the host's PATH and the project not being compiled yet.
 
-## Calendrical / localize_web integration
+## Calendrical / localize_web / localize_sql integration
 
-When the host project has `:calendrical` and/or `:localize_web` compiled in, additional surface lights up:
+When the host project has `:calendrical`, `:localize_web`, and/or `:localize_sql` compiled in, additional surface lights up:
 
-* `localize_search` and `localize_browse` start returning `Calendrical.*` and `LocalizeWeb.*` modules.
+* `localize_search` and `localize_browse` start returning `Calendrical.*`, `LocalizeWeb.*`, and `Localize.Ecto.*` modules.
 * `localize_atoms` with `collection: "calendars"` includes Calendrical-specific calendars.
+* `localize_browse` gains the `"Ecto"` group with the PostgreSQL ICU collation query macros and migration helpers.
 
 To pin them, add to your project's `mix.exs`:
 
 ```elixir
 def deps do
   [
-    {:localize_mcp, "~> 0.1", only: :dev},
-    {:calendrical, "~> 0.1", only: :dev},
-    {:localize_web, "~> 0.1", only: :dev}
+    {:localize_mcp, "~> 0.2", only: :dev},
+    {:calendrical, "~> 1.0", only: :dev},
+    {:localize_web, "~> 1.0", only: :dev},
+    {:localize_sql, "~> 1.0"}
   ]
 end
 ```
+
+`localize_sql` is not `only: :dev` because its query macros are part of your application code.

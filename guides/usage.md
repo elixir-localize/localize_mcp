@@ -19,7 +19,7 @@ The server runs from an Elixir project that declares the dependency, so the agen
 ```elixir
 def deps do
   [
-    {:localize_mcp, "~> 0.1", only: :dev}
+    {:localize_mcp, "~> 0.2", only: :dev}
   ]
 end
 ```
@@ -64,7 +64,7 @@ Returns ranked matches with one-line summaries. `kind` is optional; useful value
 { "group": "Numbers" }
 ```
 
-Known groups: `Localize` (the top-level module), `Protocols`, `Numbers`, `Dates and Times`, `Locale`, `Language Tag`, `Calendars`, `Currencies`, `Languages`, `Territories`, `Scripts`, `Units of Measure`, `Messages`, `Gettext`, `Lists`, `Collation`, `NIF`, `Exceptions`, `Web` (when `localize_web` is loaded).
+Known groups: `Localize` (the top-level module), `Protocols`, `Numbers`, `Dates and Times`, `Locale`, `Language Tag`, `Calendars`, `Currencies`, `Languages`, `Territories`, `Scripts`, `Units of Measure`, `Messages`, `Gettext`, `Lists`, `Collation`, `NIF`, `Exceptions`, `Web` (when `localize_web` is loaded), `Ecto` (when `localize_sql` is loaded).
 
 ### Documentation
 
@@ -187,22 +187,26 @@ The agent doesn't need to know these names up-front — the `translate_*` exampl
 
 ## Optional integrations
 
-The server detects `Calendrical` and `localize_web` at boot via `Code.ensure_loaded?/1`. When either is present:
+The server detects `Calendrical`, `localize_web`, and `localize_sql` at boot via `Code.ensure_loaded?/1`. When present:
 
 * **Calendrical** adds non-Gregorian calendar atoms (`:japanese`, `:hebrew`, `:islamic`, `:persian`, …) to `localize_atoms collection=calendars`, surfaces `Calendrical.*` modules in `localize_search` / `localize_browse`, and accepts Calendrical date types in `localize_invoke` arguments.
 * **localize_web** adds a new `"Web"` group to `localize_browse`, surfaces the Phoenix / Plug helpers in `localize_search`, and (in a later release) extends the invocation allowlist to read-only request-locale helpers.
+* **localize_sql** adds a new `"Ecto"` group to `localize_browse` and surfaces the `Localize.Ecto.*` query macros and migration helpers for PostgreSQL ICU collation in `localize_search`.
 
 To pin them, declare in your project's `mix.exs`:
 
 ```elixir
 def deps do
   [
-    {:localize_mcp, "~> 0.1", only: :dev},
-    {:calendrical, "~> 0.1", only: :dev, optional: true},
-    {:localize_web, "~> 0.1", only: :dev, optional: true}
+    {:localize_mcp, "~> 0.2", only: :dev},
+    {:calendrical, "~> 1.0", only: :dev, optional: true},
+    {:localize_web, "~> 1.0", only: :dev, optional: true},
+    {:localize_sql, "~> 1.0"}
   ]
 end
 ```
+
+(`localize_sql` is not `only: :dev` — its query macros are part of your application code.)
 
 The server runs identically with neither, either, or both present.
 

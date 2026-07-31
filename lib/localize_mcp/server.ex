@@ -9,9 +9,13 @@ defmodule LocalizeMcp.Server do
 
   """
 
+  # Read from the project so the version the server advertises to a host
+  # cannot drift from the released package version.
+  @version Mix.Project.config()[:version]
+
   use Anubis.Server,
     name: "Localize MCP",
-    version: "0.1.0",
+    version: @version,
     capabilities: [:tools]
 
   alias Anubis.Server.Response
@@ -99,7 +103,7 @@ defmodule LocalizeMcp.Server do
   defp register_search_tool(frame) do
     register_tool(frame, "localize_search",
       description:
-        "Keyword search across Localize (and Calendrical / localize_web when loaded) modules, " <>
+        "Keyword search across Localize (and Calendrical / localize_web / localize_sql when loaded) modules, " <>
           "functions, and docs. Returns ranked matches with one-line summaries. Use this when " <>
           "you don't know the exact module or function name.",
       input_schema: %{
@@ -120,9 +124,9 @@ defmodule LocalizeMcp.Server do
   defp register_browse_tool(frame) do
     register_tool(frame, "localize_browse",
       description:
-        "List the modules in a documentation group (e.g. \"Numbers\", \"Dates and Times\", " <>
-          "\"Locale\"). Returns each module with its moduledoc first line. Use this when you " <>
-          "want to scan everything in a domain.",
+        ~s|List the modules in a documentation group (e.g. "Numbers", "Dates and Times", | <>
+          ~s|"Locale"). Returns each module with its moduledoc first line. Use this when you | <>
+          ~s|want to scan everything in a domain.|,
       input_schema: %{
         group:
           {:required, :string,
@@ -130,7 +134,8 @@ defmodule LocalizeMcp.Server do
              "The group name. Known groups: Localize (the top-level module), Protocols, " <>
                "Numbers, Dates and Times, Locale, Language Tag, Calendars, Currencies, " <>
                "Languages, Territories, Scripts, Units of Measure, Messages, Gettext, " <>
-               "Lists, Collation, NIF, Exceptions, Web (when localize_web is loaded)."}
+               "Lists, Collation, NIF, Exceptions, Web (when localize_web is loaded), " <>
+               "Ecto (when localize_sql is loaded)."}
       },
       annotations: %{read_only: true}
     )
@@ -145,8 +150,8 @@ defmodule LocalizeMcp.Server do
         module:
           {:required, :string,
            description:
-             "The module name (with or without \"Elixir.\" prefix). E.g. \"Localize.Number\" or " <>
-               "\"Elixir.Localize.Number\"."},
+             ~s|The module name (with or without "Elixir." prefix). E.g. "Localize.Number" or | <>
+               ~s|"Elixir.Localize.Number".|},
         function:
           {:string, description: "Optional function name to scope to a specific function."},
         arity: {:integer, description: "Optional arity to disambiguate overloaded functions."}

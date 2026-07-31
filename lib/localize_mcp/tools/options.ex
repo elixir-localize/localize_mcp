@@ -30,32 +30,45 @@ defmodule LocalizeMcp.Tools.Options do
       when is_binary(module_str) and is_binary(function_str) do
     arity = params["arity"]
 
-    with {:ok, module} <- resolve_module(module_str) do
-      function_atom = String.to_atom(function_str)
-
-      case load_metadata(module) do
-        {:ok, metadata} ->
-          resolve_options(module, function_atom, arity, metadata)
-
-        {:error, :not_found} ->
-          # Fall back to the raw @spec for un-curated modules.
-          %{
-            module: inspect(module),
-            function: function_str,
-            arity: arity,
-            options: [],
-            note:
-              "No curated metadata file at priv/mcp/options/#{inspect(module)}.exs. " <>
-                "Consult `localize_doc` for the @spec until curation lands."
-          }
-      end
-    else
+    case resolve_module(module_str) do
+      {:ok, module} -> options_for(module, function_str, arity)
       {:error, reason} -> %{error: reason}
     end
   end
 
   def call(_),
     do: %{error: "required parameters: :module, :function (optional :arity)"}
+
+  defp options_for(module, function_str, arity) do
+    case load_metadata(module) do
+      {:ok, metadata} ->
+        resolve_options(module, function_atom(function_str), arity, metadata)
+
+      {:error, :not_found} ->
+        uncurated_note(module, function_str, arity)
+    end
+  end
+
+  # An unknown function name has no existing atom, and no curated metadata
+  # can match it, so `nil` reaches the same not-found result.
+  defp function_atom(function_str) do
+    String.to_existing_atom(function_str)
+  rescue
+    ArgumentError -> nil
+  end
+
+  # Fall back to the raw @spec for un-curated modules.
+  defp uncurated_note(module, function_str, arity) do
+    %{
+      module: inspect(module),
+      function: function_str,
+      arity: arity,
+      options: [],
+      note:
+        "No curated metadata file at priv/mcp/options/#{inspect(module)}.exs. " <>
+          "Consult `localize_doc` for the @spec until curation lands."
+    }
+  end
 
   # ── Metadata loading ─────────────────────────────────────────
 
@@ -129,9 +142,14 @@ defmodule LocalizeMcp.Tools.Options do
 
   # ── Module resolution ────────────────────────────────────────
 
+  # `to_existing_atom` keeps a mistyped or hostile module name from growing
+  # the atom table, which is never garbage collected. A module that is not
+  # loaded has no atom, so the not-loaded answer is the same either way.
   defp resolve_module("Elixir." <> _ = name) do
-    atom = String.to_atom(name)
+    atom = String.to_existing_atom(name)
     if Code.ensure_loaded?(atom), do: {:ok, atom}, else: {:error, "module #{name} not loaded"}
+  rescue
+    ArgumentError -> {:error, "module #{name} not loaded"}
   end
 
   defp resolve_module(name), do: resolve_module("Elixir." <> name)

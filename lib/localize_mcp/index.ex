@@ -1,8 +1,8 @@
 defmodule LocalizeMcp.Index do
   @moduledoc """
   Boot-time index of every documented module/function across
-  `:localize`, `:calendrical`, and `:localize_web` (the latter two
-  when loaded).
+  `:localize`, `:calendrical`, `:localize_web`, and `:localize_sql`
+  (all but the first only when loaded).
 
   Built once during application start and cached in
   `:persistent_term` so individual tool handlers pay only a map
@@ -19,7 +19,7 @@ defmodule LocalizeMcp.Index do
         signature: "to_string(number, options \\\\ [])",
         doc_first_line: "Format a number as a localized string.",
         group: "Numbers",
-        package: :localize                  # or :calendrical / :localize_web
+        package: :localize                  # or :calendrical / :localize_web / :localize_sql
       }
 
   """
@@ -89,25 +89,31 @@ defmodule LocalizeMcp.Index do
     end)
   end
 
+  # Each package declares the module prefixes it publishes. The prefixes
+  # do not always follow the package name: `localize_web` and
+  # `localize_sql` both put most of their modules under `Localize.*`.
+  # Filtering on them keeps `Mix.Tasks.*` and other non-API modules out
+  # of the index, which `Application.spec/2` alone would include.
   defp packages_to_index do
-    base = [{:localize, "Localize"}]
+    base = [{:localize, ["Localize"]}]
 
     optional =
       [
-        {:calendrical, "Calendrical", LocalizeMcp.calendrical_loaded?()},
-        {:localize_web, "LocalizeWeb", LocalizeMcp.localize_web_loaded?()}
+        {:calendrical, ["Calendrical"], LocalizeMcp.calendrical_loaded?()},
+        {:localize_web, ["Localize"], LocalizeMcp.localize_web_loaded?()},
+        {:localize_sql, ["Localize"], LocalizeMcp.localize_sql_loaded?()}
       ]
       |> Enum.filter(fn {_, _, loaded?} -> loaded? end)
-      |> Enum.map(fn {app, prefix, _} -> {app, prefix} end)
+      |> Enum.map(fn {app, prefixes, _} -> {app, prefixes} end)
 
     base ++ optional
   end
 
-  defp entries_for_package({app, prefix}) do
+  defp entries_for_package({app, prefixes}) do
     case Application.spec(app, :modules) do
       modules when is_list(modules) ->
         modules
-        |> Enum.filter(&module_in_prefix?(&1, prefix))
+        |> Enum.filter(&module_in_prefixes?(&1, prefixes))
         |> Enum.flat_map(&entries_for_module(&1, app))
 
       _ ->
@@ -115,8 +121,12 @@ defmodule LocalizeMcp.Index do
     end
   end
 
-  defp module_in_prefix?(module, prefix) do
+  defp module_in_prefixes?(module, prefixes) do
     name = Atom.to_string(module)
+    Enum.any?(prefixes, &module_matches_prefix?(name, &1))
+  end
+
+  defp module_matches_prefix?(name, prefix) do
     name == "Elixir.#{prefix}" or String.starts_with?(name, "Elixir.#{prefix}.")
   end
 
@@ -149,7 +159,7 @@ defmodule LocalizeMcp.Index do
       signature: inspect(module),
       doc_first_line: first_line(doc_map),
       doc_text: doc_excerpt(doc_map),
-      group: group_for(module),
+      group: group_for(module, app),
       package: app
     }
   end
@@ -170,7 +180,7 @@ defmodule LocalizeMcp.Index do
             signature: Enum.join(signature, " "),
             doc_first_line: first_line(doc),
             doc_text: doc_excerpt(doc),
-            group: group_for(module),
+            group: group_for(module, app),
             package: app
           }
         ]
@@ -213,20 +223,25 @@ defmodule LocalizeMcp.Index do
     {~r/Localize\.Language(?!\w*Error)/, "Languages"},
     {~r/Localize\.Territory(?!\w*Error)/, "Territories"},
     {~r/Localize\.Script(?!\w*Error)/, "Scripts"},
-    {~r/^Localize\.Unit?(?:\.|$)/, "Units of Measure"},
+    {~r/^Localize\.Unit\w*(?:\.|$)/, "Units of Measure"},
     {~r/Localize\.Message(?!\w*Error)/, "Messages"},
     {~r/Gettext(?!\w*Error)/, "Gettext"},
     {~r/Localize\.List(?!\w*Error)/, "Lists"},
+    {~r/^Localize\.Ecto(\.|$)/, "Ecto"},
     {~r/Localize\.Collation(?!\w*Error)/, "Collation"},
     {~r/Localize\.Nif(?!\w*Error)/, "NIF"},
     {~r/^Localize\.\w+Error$/, "Exceptions"},
     {~r/^Calendrical(\.|$)/, "Calendars"},
-    {~r/^LocalizeWeb(\.|$)/, "Web"},
     # The bare top module carries the locale get/put/validate API.
     {~r/^Localize$/, "Localize"}
   ]
 
-  defp group_for(module) do
+  # Everything localize_web ships is web integration, and its modules live
+  # under `Localize.*`, so they cannot be distinguished from core Localize
+  # by name. Group them by package instead.
+  defp group_for(_module, :localize_web), do: "Web"
+
+  defp group_for(module, _app) do
     # Strip the "Elixir." prefix so the `^Localize\.…` and
     # `^Calendrical(\.|$)` anchors in @groups match. Without this
     # step every anchored regex misses because Erlang atom-to-string

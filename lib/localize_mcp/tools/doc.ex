@@ -31,9 +31,14 @@ defmodule LocalizeMcp.Tools.Doc do
 
   # ── Module resolution ─────────────────────────────────────────
 
+  # `to_existing_atom` keeps a mistyped or hostile module name from growing
+  # the atom table, which is never garbage collected. A module that is not
+  # loaded has no atom, so the not-loaded answer is the same either way.
   defp resolve_module("Elixir." <> _ = name) do
-    atom = String.to_atom(name)
+    atom = String.to_existing_atom(name)
     if Code.ensure_loaded?(atom), do: {:ok, atom}, else: {:error, "module #{name} not loaded"}
+  rescue
+    ArgumentError -> {:error, "module #{name} not loaded"}
   end
 
   defp resolve_module(name) when is_binary(name) do
@@ -79,14 +84,7 @@ defmodule LocalizeMcp.Tools.Doc do
   defp summarise_function(_), do: []
 
   defp render_function(module, function_docs, function_name, arity) do
-    name_atom = String.to_atom(function_name)
-
-    matches =
-      function_docs
-      |> Enum.filter(fn
-        {{_kind, ^name_atom, a}, _, _, _, _} -> is_nil(arity) or a == arity
-        _ -> false
-      end)
+    matches = matching_docs(function_docs, function_name, arity)
 
     case matches do
       [] ->
@@ -105,6 +103,19 @@ defmodule LocalizeMcp.Tools.Doc do
           note: "multiple arities found; pass :arity to disambiguate"
         }
     end
+  end
+
+  # An unknown function name has no existing atom, and therefore no docs
+  # to match, so it resolves to the same empty result without minting one.
+  defp matching_docs(function_docs, function_name, arity) do
+    name_atom = String.to_existing_atom(function_name)
+
+    Enum.filter(function_docs, fn
+      {{_kind, ^name_atom, a}, _, _, _, _} -> is_nil(arity) or a == arity
+      _ -> false
+    end)
+  rescue
+    ArgumentError -> []
   end
 
   defp render_one_function(module, {{kind, name, arity}, _anno, signature, doc, meta}) do

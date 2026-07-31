@@ -59,9 +59,33 @@ jobs:
       - name: Install dependencies
         run: mix deps.get
 
+      # calendrical pulls in astro, which downloads a ~32Mb JPL ephemeris file
+      # from NASA when the application starts. That download times out on some
+      # runners and fails the whole test run, so cache the file and fetch it
+      # explicitly with retries rather than relying on the lazy download.
+      - name: Restore Astro ephemeris
+        id: astro-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/astro
+          key: astro-ephemeris-de440s
+
+      - name: Download Astro ephemeris
+        if: steps.astro-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.cache/astro"
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors \
+            -o "$HOME/.cache/astro/de440s.bsp" \
+            https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp
+
       - name: Check formatting
         if: matrix.lint
         run: mix format --check-formatted
+
+      - name: Run credo
+        if: matrix.lint
+        run: mix credo --strict
 
       - name: Compile (warnings as errors)
         run: mix compile --warnings-as-errors
@@ -81,3 +105,9 @@ jobs:
       - name: Run dialyzer
         if: matrix.lint
         run: MIX_ENV=dev mix dialyzer
+
+      - name: Check docs
+        if: matrix.lint
+        env:
+          MIX_ENV: release
+        run: mix docs --warnings-as-errors
