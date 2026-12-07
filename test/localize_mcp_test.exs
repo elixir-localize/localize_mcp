@@ -7,15 +7,15 @@ defmodule LocalizeMcpTest do
       assert LocalizeMcp.version() != ""
     end
 
-    test "calendrical_loaded?/0 reflects Code.ensure_loaded?" do
+    test "calendrical_loaded?/0 agrees with a Calendrical module being loaded" do
       assert LocalizeMcp.calendrical_loaded?() == Code.ensure_loaded?(Calendrical)
     end
 
-    test "localize_web_loaded?/0 reflects Code.ensure_loaded?" do
-      assert LocalizeMcp.localize_web_loaded?() == Code.ensure_loaded?(LocalizeWeb)
+    test "localize_web_loaded?/0 agrees with a localize_web module being loaded" do
+      assert LocalizeMcp.localize_web_loaded?() == Code.ensure_loaded?(Localize.HTML)
     end
 
-    test "localize_sql_loaded?/0 reflects Code.ensure_loaded?" do
+    test "localize_sql_loaded?/0 agrees with a localize_sql module being loaded" do
       assert LocalizeMcp.localize_sql_loaded?() == Code.ensure_loaded?(Localize.Ecto)
     end
   end

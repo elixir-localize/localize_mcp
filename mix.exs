@@ -1,7 +1,7 @@
 defmodule LocalizeMcp.MixProject do
   use Mix.Project
 
-  @version "0.2.0"
+  @version "0.3.0"
   @source_url "https://github.com/elixir-localize/localize_mcp"
 
   def project do
@@ -51,8 +51,8 @@ defmodule LocalizeMcp.MixProject do
       licenses: ["Apache-2.0"],
       links: %{
         "GitHub" => @source_url,
-        "Readme" => "https://hexdocs.pm/localize_mcp/readme.html",
-        "Changelog" => "https://hexdocs.pm/localize_mcp/changelog.html"
+        "Readme" => "#{@source_url}/blob/v#{@version}/README.md",
+        "Changelog" => "#{@source_url}/blob/v#{@version}/CHANGELOG.md"
       },
       files: [
         "lib",
@@ -84,16 +84,17 @@ defmodule LocalizeMcp.MixProject do
 
   defp deps do
     [
-      # The library being introspected. Required. The floor tracks
-      # recent Localize releases because the tools introspect the
-      # current module layout, docs groups and options surface.
-      {:localize, "~> 1.0"},
+      # The library being introspected. Required. The floor is 1.12
+      # because the tools read the language tag's `matched_locale_id`
+      # and `resolved_locale_id`, which that release introduced.
+      {:localize, "~> 1.12"},
 
-      # Optional companions. Detected at runtime via Code.ensure_loaded?/1;
-      # the server runs identically with neither, either, or both.
-      {:calendrical, "~> 1.0", optional: true},
-      {:localize_web, "~> 1.0", optional: true},
-      {:localize_sql, "~> 1.0", optional: true},
+      # Optional companions, detected at runtime from their application
+      # specs; the server runs identically with none, any, or all. Each
+      # floor is the companion's first release built on Localize 1.12.
+      {:calendrical, "~> 2.6", optional: true},
+      {:localize_web, "~> 1.7", optional: true},
+      {:localize_sql, "~> 2.1", optional: true},
 
       # MCP transport + tool dispatch. Anubis is the continuation of
       # the renamed hermes_mcp project; hermes_mcp 0.14.x is

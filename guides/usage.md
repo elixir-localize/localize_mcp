@@ -19,7 +19,7 @@ The server runs from an Elixir project that declares the dependency, so the agen
 ```elixir
 def deps do
   [
-    {:localize_mcp, "~> 0.2", only: :dev}
+    {:localize_mcp, "~> 0.3", only: :dev}
   ]
 end
 ```
@@ -124,7 +124,7 @@ Without `module`, returns every Localize error type. Use this when writing struc
 { "input": "en-AU" }
 ```
 
-Returns parse result, validate result, `cldr_locale_id`, parent chain, `:supported_locales` membership, and whether the atom is interned at runtime. This is the single highest-value tool when you're not sure if `"en_au"` / `"en-AU"` / `:"en-AU"` is the right form.
+Returns parse result, validate result (with the tag's `matched_locale_id`, the configured locale whose data serves the request, and its `resolved_locale_id`, the CLDR locale the request resolves to), `matched_locale_id`, parent chain, `:supported_locales` membership, and whether the atom is interned at runtime. This is the single highest-value tool when you're not sure if `"en_au"` / `"en-AU"` / `:"en-AU"` is the right form.
 
 **`localize_validate`** — kind-aware binary-input validator.
 
@@ -187,9 +187,9 @@ The agent doesn't need to know these names up-front — the `translate_*` exampl
 
 ## Optional integrations
 
-The server detects `Calendrical`, `localize_web`, and `localize_sql` at boot via `Code.ensure_loaded?/1`. When present:
+The server detects `Calendrical`, `localize_web`, and `localize_sql` at boot from their application specs. When present:
 
-* **Calendrical** adds non-Gregorian calendar atoms (`:japanese`, `:hebrew`, `:islamic`, `:persian`, …) to `localize_atoms collection=calendars`, surfaces `Calendrical.*` modules in `localize_search` / `localize_browse`, and accepts Calendrical date types in `localize_invoke` arguments.
+* **Calendrical** surfaces `Calendrical.*` modules in `localize_search` / `localize_browse`, and accepts Calendrical date types in `localize_invoke` arguments.
 * **localize_web** adds a new `"Web"` group to `localize_browse`, surfaces the Phoenix / Plug helpers in `localize_search`, and (in a later release) extends the invocation allowlist to read-only request-locale helpers.
 * **localize_sql** adds a new `"Ecto"` group to `localize_browse` and surfaces the `Localize.Ecto.*` query macros and migration helpers for PostgreSQL ICU collation in `localize_search`.
 
@@ -198,10 +198,10 @@ To pin them, declare in your project's `mix.exs`:
 ```elixir
 def deps do
   [
-    {:localize_mcp, "~> 0.2", only: :dev},
-    {:calendrical, "~> 1.0", only: :dev, optional: true},
-    {:localize_web, "~> 1.0", only: :dev, optional: true},
-    {:localize_sql, "~> 1.0"}
+    {:localize_mcp, "~> 0.3", only: :dev},
+    {:calendrical, "~> 2.6", only: :dev, optional: true},
+    {:localize_web, "~> 1.7", only: :dev, optional: true},
+    {:localize_sql, "~> 2.1"}
   ]
 end
 ```

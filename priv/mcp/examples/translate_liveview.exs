@@ -44,7 +44,7 @@
       ~H"""
       <form phx-change="set_locale">
         <%= Localize.HTML.Locale.select(:locale_form, :locale,
-              selected: Localize.get_locale().cldr_locale_id,
+              selected: Localize.get_locale().matched_locale_id,
               locales: [:en, :de, :fr]) %>
       </form>
 

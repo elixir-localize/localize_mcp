@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] — 2026-12-07
+
+### Breaking changes
+
+* `localize_resolve_locale` reports `matched_locale_id` where it reported `cldr_locale_id`, following the rename in Localize 1.12, and its validate stage also reports the tag's `resolved_locale_id`.
+
+* The `localize_invoke` allowlist names `Localize.Locale.matched_locale_id_from/1` and `Localize.validate_cldr_calendar_type/1` in place of the `cldr_locale_id_from/1` and `validate_calendar/1` that Localize 1.12 renamed.
+
+### Changed
+
+* Requires `localize ~> 1.12`, and `calendrical ~> 2.6`, `localize_web ~> 1.7` and `localize_sql ~> 2.1` when those optional packages are present. Version 0.2.0 does not compile against Localize 1.12.
+
+### Fixed
+
+* `localize_atoms` with `collection: "calendars"` no longer fails when Calendrical is loaded. It lists the CLDR calendar types Localize knows, which is the whole set with or without Calendrical.
+
+* `localize_atoms` no longer fails for `units`, `unit_categories` and `unit_usages`, whose members are strings rather than atoms.
+
+* `localize_validate` with `kind: "calendar"` calls `Localize.validate_cldr_calendar_type/1`, the name Localize 1.12 gives the CLDR calendar type validator.
+
 ## [0.2.0] — 2026-07-31
 
 ### Added

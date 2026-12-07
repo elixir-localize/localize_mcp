@@ -124,7 +124,7 @@
     filename: "lib/my_app_web/components/locale_switcher.html.heex",
     code: ~S'''
     <%= Localize.HTML.Locale.select(:locale_form, :locale,
-          selected: Localize.get_locale().cldr_locale_id,
+          selected: Localize.get_locale().matched_locale_id,
           locales: [:en, :de, :fr, :ja]) %>
     ''',
     prose: """

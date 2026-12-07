@@ -232,7 +232,7 @@ defmodule LocalizeMcp.Server do
     register_tool(frame, "localize_resolve_locale",
       description:
         "Given a caller-supplied locale (atom or string), show every stage Localize takes to " <>
-          "canonicalise it — parse, validate, resolve cldr_locale_id, walk the parent chain, " <>
+          "canonicalise it — parse, validate, resolve matched_locale_id, walk the parent chain, " <>
           "check membership in :supported_locales. This is the single highest-value tool when " <>
           "you're not sure if 'en_au' / 'en-AU' / :\"en-AU\" is the right form.",
       input_schema: %{

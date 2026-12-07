@@ -4,11 +4,14 @@ defmodule LocalizeMcp.Tools.ResolveLocale do
 
   Given a caller-supplied locale (atom or string), show every stage
   Localize takes to canonicalise it — parse → canonicalise → validate
-  → resolve `cldr_locale_id` → walk the parent chain → membership in
-  `:supported_locales`. Designed to answer the family of questions
-  "is :en_au the right form?" / "does my locale fall back to en or
-  und?" / "is this in my :supported_locales list?" in a single tool
-  call.
+  → resolve `matched_locale_id` → walk the parent chain → membership in
+  `:supported_locales`. Validation reports both answers a language tag
+  carries: `matched_locale_id`, the configured locale whose data serves
+  the request, and `resolved_locale_id`, the CLDR locale the request
+  resolves to whatever is configured. Designed to answer the family of
+  questions "is :en_au the right form?" / "does my locale fall back to
+  en or und?" / "is this in my :supported_locales list?" in a single
+  tool call.
 
   """
 
@@ -20,7 +23,7 @@ defmodule LocalizeMcp.Tools.ResolveLocale do
       requested: input,
       parsed: parse(requested),
       canonical: validate(requested),
-      cldr_locale_id: cldr_locale_id(requested),
+      matched_locale_id: matched_locale_id(requested),
       parent_chain: parent_chain(requested),
       supported?: supported?(requested),
       runtime_interned?: atom_interned?(requested)
@@ -61,7 +64,8 @@ defmodule LocalizeMcp.Tools.ResolveLocale do
       {:ok, %Localize.LanguageTag{} = tag} ->
         %{
           ok: true,
-          cldr_locale_id: maybe_inspect(tag.cldr_locale_id),
+          matched_locale_id: maybe_inspect(tag.matched_locale_id),
+          resolved_locale_id: maybe_inspect(tag.resolved_locale_id),
           canonical_locale_id: maybe_inspect(tag.canonical_locale_id),
           requested_locale_id: maybe_inspect(tag.requested_locale_id)
         }
@@ -73,8 +77,8 @@ defmodule LocalizeMcp.Tools.ResolveLocale do
     exception -> %{ok: false, error: Exception.message(exception)}
   end
 
-  defp cldr_locale_id(input) do
-    case Localize.Locale.cldr_locale_id_from(input) do
+  defp matched_locale_id(input) do
+    case Localize.Locale.matched_locale_id_from(input) do
       {:ok, id} -> %{ok: true, id: inspect(id)}
       {:error, exception} -> %{ok: false, error: Exception.message(exception)}
     end
@@ -117,7 +121,7 @@ defmodule LocalizeMcp.Tools.ResolveLocale do
   end
 
   defp supported?(input) do
-    case Localize.Locale.cldr_locale_id_from(input) do
+    case Localize.Locale.matched_locale_id_from(input) do
       {:ok, id} -> id in Localize.supported_locales()
       _ -> false
     end

@@ -9,7 +9,7 @@ The server runs from an Elixir project that declares the dependency, so the agen
 ```elixir
 def deps do
   [
-    {:localize_mcp, "~> 0.2", only: :dev}
+    {:localize_mcp, "~> 0.3", only: :dev}
   ]
 end
 ```
@@ -116,8 +116,8 @@ If step 1 fails, the server isn't being launched. Check the host's MCP log (`~/L
 
 When the host project has `:calendrical`, `:localize_web`, and/or `:localize_sql` compiled in, additional surface lights up:
 
-* `localize_search` and `localize_browse` start returning `Calendrical.*`, `LocalizeWeb.*`, and `Localize.Ecto.*` modules.
-* `localize_atoms` with `collection: "calendars"` includes Calendrical-specific calendars.
+* `localize_search` and `localize_browse` start returning `Calendrical.*` modules, the `Localize.*` web modules of `localize_web` (under a `"Web"` group), and `Localize.Ecto.*` modules.
+
 * `localize_browse` gains the `"Ecto"` group with the PostgreSQL ICU collation query macros and migration helpers.
 
 To pin them, add to your project's `mix.exs`:
@@ -125,10 +125,10 @@ To pin them, add to your project's `mix.exs`:
 ```elixir
 def deps do
   [
-    {:localize_mcp, "~> 0.2", only: :dev},
-    {:calendrical, "~> 1.0", only: :dev},
-    {:localize_web, "~> 1.0", only: :dev},
-    {:localize_sql, "~> 1.0"}
+    {:localize_mcp, "~> 0.3", only: :dev},
+    {:calendrical, "~> 2.6", only: :dev},
+    {:localize_web, "~> 1.7", only: :dev},
+    {:localize_sql, "~> 2.1"}
   ]
 end
 ```

@@ -1,6 +1,6 @@
 # Localize MCP
 
-A Model Context Protocol (MCP) server for the [Localize](https://hexdocs.pm/localize/readme.html) internationalisation library and its optional companions [Calendrical](https://github.com/kipcole9/calendrical), `localize_web` and [localize_sql](https://hexdocs.pm/localize_sql/readme.html).
+A Model Context Protocol (MCP) server for the [Localize](https://hexdocs.pm/localize/readme.html) internationalisation library and its optional companions [Calendrical](https://hexdocs.pm/calendrical/readme.html), [localize_web](https://hexdocs.pm/localize_web/readme.html) and [localize_sql](https://hexdocs.pm/localize_sql/readme.html).
 
 Exposes structured tools so AI agents — Claude Code, Claude Desktop, Codex, Zed, and any other MCP host — can discover and use the Localize API directly, without grepping the source.
 
@@ -31,7 +31,7 @@ Add to the `mix.exs` of a project that uses Localize:
 ```elixir
 def deps do
   [
-    {:localize_mcp, "~> 0.2", only: :dev}
+    {:localize_mcp, "~> 0.3", only: :dev}
   ]
 end
 ```
@@ -54,11 +54,11 @@ claude mcp add localize -- mix localize_mcp
 
 ## Optional integrations
 
-* **`Calendrical`** — when loaded, non-Gregorian calendar atoms (`:japanese`, `:hebrew`, `:islamic`, …) appear in `localize_atoms` with `collection: "calendars"`, and `localize_doc` resolves `Calendrical.*` module names.
+* **`Calendrical`** — when loaded, the `Calendrical.*` calendar modules appear in `localize_search` and `localize_browse`, and `localize_doc` resolves their names.
 * **`localize_web`** — when loaded, the Phoenix / Plug helpers appear in `localize_search` and `localize_browse` under a `"Web"` group.
 * **`localize_sql`** — when loaded, the `Localize.Ecto.*` query and migration helpers for PostgreSQL ICU collation appear in `localize_search` and `localize_browse` under an `"Ecto"` group.
 
-All are detected at boot via `Code.ensure_loaded?/1`. The server runs identically with any combination present or absent.
+All are detected at boot from their application specs. The server runs identically with any combination present or absent.
 
 ## Safety
 
@@ -74,4 +74,4 @@ All are detected at boot via `Code.ensure_loaded?/1`. The server runs identicall
 
 ## License
 
-Apache 2.0.
+Apache 2.0. See [LICENSE.md](https://github.com/elixir-localize/localize_mcp/blob/v0.3.0/LICENSE.md).

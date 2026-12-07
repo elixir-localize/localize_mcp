@@ -58,7 +58,7 @@ defmodule LocalizeMcp.Tools.Atoms do
   # ── Collection lookup ─────────────────────────────────────────
 
   defp atoms_for("locales"), do: Localize.SupplementalData.all_locale_ids()
-  defp atoms_for("calendars"), do: known_calendars()
+  defp atoms_for("calendars"), do: Localize.Calendar.known_calendars()
   defp atoms_for("currencies"), do: Localize.Currency.known_currency_codes()
   defp atoms_for("languages"), do: validity_atoms(:languages)
   defp atoms_for("scripts"), do: validity_atoms(:scripts)
@@ -69,24 +69,6 @@ defmodule LocalizeMcp.Tools.Atoms do
   defp atoms_for("unit_categories"), do: Localize.Unit.known_categories()
   defp atoms_for("unit_usages"), do: Localize.Unit.known_usages()
   defp atoms_for("plural_categories"), do: [:zero, :one, :two, :few, :many, :other]
-
-  defp known_calendars do
-    base = Localize.Calendar.known_calendars()
-
-    if LocalizeMcp.calendrical_loaded?() do
-      # Calendrical is an optional dependency; a direct call would not
-      # compile when it is absent, so dispatch stays dynamic behind the guard.
-      # credo:disable-for-next-line Credo.Check.Refactor.Apply
-      base ++ apply(Calendrical, :calendars, [])
-    else
-      base
-    end
-  rescue
-    # Calendrical may expose its own surface that we don't know the
-    # exact accessor for at the version pinned here; fall back to
-    # the base set if the optional dep's API has drifted.
-    _ -> Localize.Calendar.known_calendars()
-  end
 
   defp known_measurement_systems do
     [:metric, :uksystem, :ussystem, :us, :uk]
@@ -118,7 +100,14 @@ defmodule LocalizeMcp.Tools.Atoms do
 
   # ── Display-name lookup ──────────────────────────────────────
 
-  # Best-effort: try the obvious accessor for the kind; fall back to
-  # the atom's own string form.
-  defp atom_to_string(atom), do: Atom.to_string(atom)
+  # The name of a member of a collection. Most collections hold atoms;
+  # unit names are strings, since a unit is any expression CLDR's unit
+  # grammar accepts and not one of a closed set.
+  defp atom_to_string(atom) when is_atom(atom) do
+    Atom.to_string(atom)
+  end
+
+  defp atom_to_string(name) when is_binary(name) do
+    name
+  end
 end

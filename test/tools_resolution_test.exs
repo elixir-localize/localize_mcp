@@ -10,7 +10,9 @@ defmodule LocalizeMcp.Tools.ResolutionTest do
       assert result.requested == "en-AU"
       assert result.parsed.ok == true
       assert result.canonical.ok == true
-      assert result.cldr_locale_id.ok == true
+      assert result.matched_locale_id.ok == true
+      assert result.canonical.matched_locale_id == ":\"en-AU\""
+      assert result.canonical.resolved_locale_id == ":\"en-AU\""
       assert is_boolean(result.supported?)
       assert is_boolean(result.runtime_interned?)
     end

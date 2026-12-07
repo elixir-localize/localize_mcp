@@ -65,12 +65,12 @@
   {Localize.LanguageTag, :parse, 1},
   {Localize.LanguageTag, :canonicalize, 1},
   {Localize.Locale, :parent, 1},
-  {Localize.Locale, :cldr_locale_id_from, 1},
+  {Localize.Locale, :matched_locale_id_from, 1},
   {Localize, :validate_locale, 1},
 
   # ── Validators ────────────────────────────────────────────────
   {Localize.Currency, :validate_currency, 1},
-  {Localize, :validate_calendar, 1},
+  {Localize, :validate_cldr_calendar_type, 1},
   {Localize, :validate_territory, 1},
   {Localize, :validate_script, 1},
   {Localize, :validate_number_system, 1},

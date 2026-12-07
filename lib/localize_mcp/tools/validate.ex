@@ -29,7 +29,11 @@ defmodule LocalizeMcp.Tools.Validate do
   # ── Dispatch ────────────────────────────────────────────────
 
   defp run("currency", value), do: wrap("currency", value, &Localize.Currency.validate_currency/1)
-  defp run("calendar", value), do: wrap("calendar", value, &Localize.validate_calendar/1)
+
+  defp run("calendar", value) do
+    wrap("calendar", value, &Localize.validate_cldr_calendar_type/1)
+  end
+
   defp run("territory", value), do: wrap("territory", value, &Localize.validate_territory/1)
   defp run("script", value), do: wrap("script", value, &Localize.validate_script/1)
 
@@ -64,7 +68,7 @@ defmodule LocalizeMcp.Tools.Validate do
 
   defp validate_locale(value) do
     case Localize.validate_locale(value) do
-      {:ok, %Localize.LanguageTag{cldr_locale_id: id}} ->
+      {:ok, %Localize.LanguageTag{matched_locale_id: id}} ->
         %{kind: "locale", input: value, valid?: true, canonical: inspect(id)}
 
       {:error, exception} ->

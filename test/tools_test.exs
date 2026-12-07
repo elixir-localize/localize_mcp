@@ -122,6 +122,26 @@ defmodule LocalizeMcp.ToolsTest do
 
       assert is_list(list)
     end
+
+    test "calendars collection lists the CLDR calendar types" do
+      assert %{collection: "calendars", atoms: atoms, total: total} =
+               Tools.Atoms.call(%{"collection" => "calendars"})
+
+      assert total == length(atoms)
+      assert Enum.any?(atoms, &(&1.atom == ":gregorian"))
+      assert Enum.any?(atoms, &(&1.atom == ":hebrew"))
+    end
+
+    test "every known collection returns its atoms" do
+      %{known_collections: collections} = Tools.Atoms.call(%{"collection" => "widgets"})
+
+      for collection <- collections do
+        assert %{collection: ^collection, atoms: [_ | _] = atoms, total: total} =
+                 Tools.Atoms.call(%{"collection" => collection})
+
+        assert total == length(atoms)
+      end
+    end
   end
 
   describe "Errors" do
