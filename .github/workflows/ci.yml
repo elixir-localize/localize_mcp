@@ -111,6 +111,15 @@ jobs:
       - name: Run tests
         run: mix test
 
+      # Optional dependencies: `calendrical`, `localize_web` and `localize_sql`. The project always has them,
+      # so only this step compiles the package as an application without
+      # them does.
+      - name: Compile without optional dependencies (warnings as errors)
+        if: matrix.lint
+        env:
+          MIX_ENV: prod
+        run: mix compile --no-optional-deps --warnings-as-errors
+
       - name: Restore PLT cache
         if: matrix.lint
         uses: actions/cache@v6
